@@ -1,0 +1,6 @@
+credentials.json
+*.json
+.DS_Store
+logs/
+logs/
+logs/

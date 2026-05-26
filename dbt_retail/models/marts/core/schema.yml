@@ -1,0 +1,111 @@
+version: 2
+models:
+  - name: dim_customers
+    description: "Customer dimension with lifetime metrics and segmentation"
+    columns:
+      - name: customer_id
+        description: "Unique customer identifier"
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: "Customer email (deduplicated)"
+        tests:
+          - unique
+          - not_null
+      - name: customer_segment
+        description: "Customer segmentation: never_ordered, one_time, repeat, loyal"
+        tests:
+          - accepted_values:
+              values: ['never_ordered', 'one_time', 'repeat', 'loyal']
+      - name: lifetime_revenue
+        description: "Total revenue from customer (excluding cancelled orders)"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1000000
+
+  - name: dim_products
+    description: "Product dimension enriched with supplier information"
+    columns:
+      - name: product_id
+        description: "Unique product identifier"
+        tests:
+          - unique
+          - not_null
+      - name: is_active
+        description: "Whether product is currently active (not discontinued)"
+      - name: price
+        description: "Current product price"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100000
+
+  - name: dim_warehouses
+    description: "Warehouse master data"
+    columns:
+      - name: warehouse_id
+        description: "Unique warehouse identifier"
+        tests:
+          - unique
+          - not_null
+
+  - name: fact_orders
+    description: "Order-level fact table with aggregated metrics"
+    columns:
+      - name: order_id
+        description: "Unique order identifier"
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Foreign key to dim_customers"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: total_amount
+        description: "Total order value"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1000000
+      - name: order_date
+        description: "Date the order was placed"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+
+  - name: fact_order_items
+    description: "Order item-level fact table (most granular)"
+    columns:
+      - name: order_item_id
+        description: "Unique order item identifier"
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Foreign key to fact_orders"
+        tests:
+          - not_null
+      - name: product_id
+        description: "Foreign key to dim_products"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+      - name: quantity
+        description: "Units ordered"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 10000
+      - name: unit_price
+        description: "Price at time of order"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100000

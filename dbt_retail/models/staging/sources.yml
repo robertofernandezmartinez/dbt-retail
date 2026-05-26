@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: retail_raw
+    description: "Raw data from e-commerce and supply chain operations"
+    database: dbt-retail-496910
+    schema: retail_raw
+    tables:
+      - name: raw_customers
+        description: "Raw customer data with potential duplicates and data quality issues"
+        
+      - name: raw_products
+        description: "Product catalog with pricing, categories, and supplier relationships"
+        
+      - name: raw_orders
+        description: "Customer orders with various status values and timestamps"
+        
+      - name: raw_order_items
+        description: "Line items for each order, linking orders to products with quantities and prices"
+        
+      - name: raw_inventory
+        description: "Inventory levels per warehouse and product, may contain negative values"
+        
+      - name: raw_warehouses
+        description: "Warehouse master data with locations and capacity"
+        
+      - name: raw_shipments
+        description: "Shipment tracking data with estimated and actual delivery dates"
+        
+      - name: raw_suppliers
+        description: "Supplier information including countries and lead times"
