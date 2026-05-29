@@ -1,0 +1,32 @@
+name: dbt CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  dbt-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install dbt-bigquery
+          cd dbt_retail && dbt deps
+
+      - name: Set up BigQuery credentials
+        run: echo '${{ secrets.GCP_CREDENTIALS }}' > credentials.json
+
+      - name: Run dbt (modified models only)
+        run: |
+          cd dbt_retail
+          dbt run --select state:modified+
+          dbt test --select state:modified+
