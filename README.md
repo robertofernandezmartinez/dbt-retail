@@ -2,6 +2,8 @@
 
 > Analytics Engineering case study simulating a production data pipeline for a mid-market retail company. Demonstrates advanced dbt patterns applied to a realistic business scenario.
 
+![Lineage Graph](images/lineage_graph.png)
+
 ## Architecture
 
 ```
